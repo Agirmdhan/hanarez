@@ -22,7 +22,7 @@
         <p><span class="font-semibold">Nama:</span> {{ auth()->user()->name }}</p>
         <p><span class="font-semibold">Kamar:</span> {{ auth()->user()->kamar?->nomor_kamar ?? '-' }}</p>
         <p><span class="font-semibold">Status Pendaftaran:</span> {{ strtoupper(auth()->user()->status_pendaftaran) }}</p>
-        <p><span class="font-semibold">Biaya Pembayaran Awal:</span> Rp1.900.000</p>
+        <p><span class="font-semibold">Biaya Pembayaran Awal:</span> Rp{{ number_format(auth()->user()->kamar?->harga ?? 1900000, 0, ',', '.') }}</p>
         <p><span class="font-semibold">Deadline Pembayaran:</span> {{ optional(auth()->user()->payment_deadline)->format('d M Y H:i') ?? '-' }}</p>
     </div>
 

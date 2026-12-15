@@ -60,7 +60,7 @@ class PembayaranController extends Controller
                 Pembayaran::create([
                     'id_user' => $user->id_user,
                     'bulan' => now()->format('Y-m'),
-                    'nominal' => 1900000,
+                    'nominal' => $user->kamar?->harga ?? 1900000,
                     'bukti_pembayaran' => $path,
                     'status' => 'menunggu',
                 ]);

@@ -46,7 +46,7 @@ class DashboardController extends Controller
         ]);
 
         if (! $pembayaran->exists || $pembayaran->status !== 'lunas') {
-            $pembayaran->nominal = 1900000;
+            $pembayaran->nominal = $penghuni->kamar?->harga ?? 1900000;
             $pembayaran->bukti_pembayaran = '';
             $pembayaran->status = 'menunggu';
             $pembayaran->verified_at = null;
