@@ -101,7 +101,6 @@ class RegisteredUserController extends Controller
                 'role' => 'penghuni',
                 'status' => 'aktif',
                 'status_pendaftaran' => 'pending',
-                'payment_deadline' => now()->addMinutes(5),
             ]);
 
             event(new Registered($user));

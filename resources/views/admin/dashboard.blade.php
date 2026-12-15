@@ -43,19 +43,18 @@
                 <div class="lg:col-span-2 rounded-lg bg-white shadow">
                     <div class="border-b border-gray-200 p-5">
                         <h3 class="text-lg font-semibold text-gray-900">Calon Penghuni Pending</h3>
-                        <p class="mt-1 text-sm text-gray-500">Pengguna yang sudah registrasi tetapi belum mengunggah bukti pembayaran dalam batas waktu 5 menit.</p>
+                        <p class="mt-1 text-sm text-gray-500">Pengguna yang sudah registrasi tetapi belum menyelesaikan pembayaran awal. Admin dapat menolak calon penghuni kapan saja.</p>
                     </div>
                     <div class="p-5">
                         @forelse ($pendingUsers as $pendingUser)
                             @php
-                                $buktiPending = $pendingUser->pembayaranBulanIni;
+                                $buktiPending = $pendingUser->pembayaranTagihanAktif ?? $pendingUser->pembayaranBulanIni;
                             @endphp
                             <div class="mb-3 rounded-md border border-amber-200 bg-amber-50 p-4">
                                 <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                                     <div>
                                         <p class="font-semibold text-gray-900">{{ $pendingUser->name }}</p>
                                         <p class="text-sm text-gray-600">Kamar: {{ $pendingUser->kamar?->nomor_kamar ?? '-' }}</p>
-                                        <p class="text-sm text-gray-600">Deadline: {{ optional($pendingUser->payment_deadline)->format('d M Y H:i') ?? '-' }}</p>
                                     </div>
                                     <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
                                         Pending
@@ -108,7 +107,14 @@
                                                 </form>
                                             </div>
                                         @else
-                                            <p class="text-sm text-gray-500">Tombol verifikasi muncul setelah bukti pembayaran dan dokumen syarat & ketentuan diunggah.</p>
+                                            <form method="POST" action="{{ route('admin.penghuni.reject', $pendingUser) }}" onsubmit="return confirm('Tolak calon penghuni ini? Akun dan tagihannya akan dihapus serta kamar dibebaskan.')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button class="rounded bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700" type="submit">
+                                                    Tolak Calon Penghuni
+                                                </button>
+                                            </form>
+                                            <p class="mt-2 text-xs text-gray-500">Tombol terima muncul setelah bukti pembayaran dan dokumen syarat &amp; ketentuan diunggah.</p>
                                         @endif
                                     </div>
                                 </div>

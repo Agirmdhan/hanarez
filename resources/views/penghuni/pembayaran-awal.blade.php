@@ -2,7 +2,7 @@
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-900">Pembayaran Awal Calon Penghuni</h1>
         <p class="mt-2 text-sm text-gray-600">
-            Silakan upload bukti pembayaran awal untuk mengaktifkan kamar Anda. Batas waktu pembayaran adalah 5 menit sejak registrasi.
+            Silakan upload bukti pembayaran awal untuk mengaktifkan kamar Anda.
         </p>
     </div>
 
@@ -23,7 +23,6 @@
         <p><span class="font-semibold">Kamar:</span> {{ auth()->user()->kamar?->nomor_kamar ?? '-' }}</p>
         <p><span class="font-semibold">Status Pendaftaran:</span> {{ strtoupper(auth()->user()->status_pendaftaran) }}</p>
         <p><span class="font-semibold">Biaya Pembayaran Awal:</span> Rp{{ number_format(auth()->user()->kamar?->harga ?? 1900000, 0, ',', '.') }}</p>
-        <p><span class="font-semibold">Deadline Pembayaran:</span> {{ optional(auth()->user()->payment_deadline)->format('d M Y H:i') ?? '-' }}</p>
     </div>
 
     <form method="POST" action="{{ route('penghuni.pembayaran.store') }}" enctype="multipart/form-data">

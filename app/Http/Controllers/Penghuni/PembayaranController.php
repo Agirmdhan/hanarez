@@ -29,12 +29,6 @@ class PembayaranController extends Controller
             'syarat_ketentuan.max' => 'Ukuran dokumen syarat dan ketentuan maksimal 5 MB.',
         ]);
 
-        if ($user->status_pendaftaran === 'pending' && $user->payment_deadline && now()->gt($user->payment_deadline)) {
-            return back()->withErrors([
-                'bukti_pembayaran' => 'Waktu pembayaran sudah habis. Silakan daftar ulang.',
-            ]);
-        }
-
         $path = $request->file('bukti_pembayaran')->store('bukti-pembayaran', 'public');
         $syaratKetentuanPath = $request->file('syarat_ketentuan')
             ?->store('syarat-ketentuan', 'public');

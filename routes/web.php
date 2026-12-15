@@ -60,6 +60,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::patch('/laporan/{laporan}/selesai', [AdminLaporanController::class, 'selesai'])->name('admin.laporan.selesai');
     Route::patch('/laporan/{laporan}/batalkan', [AdminLaporanController::class, 'batalkan'])->name('admin.laporan.batalkan');
     Route::delete('/penghuni/{penghuni}', [AdminPenghuniController::class, 'destroy'])->name('admin.penghuni.destroy');
+    Route::patch('/penghuni/{penghuni}/reject', [AdminPenghuniController::class, 'reject'])->name('admin.penghuni.reject');
 
     Route::get('/pengumuman', [AdminPengumumanController::class, 'index'])->name('admin.pengumuman.index');
     Route::get('/laporan-keuangan', [LaporanKeuanganController::class, 'index'])->name('admin.laporan-keuangan.index');
@@ -101,7 +102,7 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->group(function
             'tagihanAktif' => $tagihanAktif,
             'laporanAktif' => $user->laporanAktif()->latest()->get(),
             'laporanTerkirim' => $user->laporans()->count(),
-            'nominalTagihan' => 1900000,
+            'nominalTagihan' => $user->kamar?->harga ?? 1900000,
             'pengumumen' => $pengumumen,
         ]);
     })->name('penghuni.dashboard');
