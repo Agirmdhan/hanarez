@@ -1,8 +1,8 @@
-@if(auth()->user()->role === 'admin')
-<x-admin-layout>
-@else
-<x-penghuni-layout>
-@endif
+@php
+    $layoutComponent = auth()->user()->role === 'admin' ? 'admin-layout' : 'penghuni-layout';
+@endphp
+
+<x-$layoutComponent>
     <x-slot name="header">
         Profil
     </x-slot>
@@ -54,8 +54,4 @@
 
         </div>
     </div>
-@if(auth()->user()->role === 'admin')
-</x-admin-layout>
-@else
-</x-penghuni-layout>
-@endif
+</x-$layoutComponent>
