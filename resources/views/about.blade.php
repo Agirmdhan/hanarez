@@ -28,7 +28,7 @@
     <!-- Navbar -->
     <nav class="bg-white border-b border-gray-100 py-4 px-8 md:px-16 flex items-center justify-between sticky top-0 z-50">
         <div class="flex items-center gap-2">
-            <img src="https://g.top4top.io/p_3832whs151.png" alt="Hanarez" class="w-7 h-7 object-contain">
+            <img src="{{ asset('images/kos.png') }}" alt="Hanarez" class="w-7 h-7 object-contain">
             <span class="text-xl font-bold text-gray-900 tracking-tight">Hanarez</span>
         </div>
 

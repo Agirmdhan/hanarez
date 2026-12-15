@@ -71,6 +71,7 @@
                 min-height: 50px;
             }
             .penghuni-topbar h2 { font-size: 16px; font-weight: 700; color: #111827; }
+            .penghuni-topbar-left { display: flex; align-items: center; gap: 10px; }
             .penghuni-topbar-right {
                 display: flex;
                 align-items: center;
@@ -96,8 +97,17 @@
             .penghuni-content { flex: 1; padding: 22px; overflow-y: auto; }
 
             @media (max-width: 768px) {
-                .penghuni-sidebar { position: fixed; z-index: 50; height: 100vh; }
-                .penghuni-content { padding: 14px; }
+                .penghuni-sidebar { position: fixed; z-index: 50; height: 100vh; left: -220px; transition: left 0.3s ease; display: flex; flex-direction: column; }
+                .penghuni-sidebar.show { left: 0; }
+                .penghuni-content { padding: 14px; width: 100%; }
+            }
+
+            /* Sidebar toggle button - mobile only */
+            .penghuni-mobile-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; color: #6b7280; }
+            .penghuni-mobile-toggle svg { width: 20px; height: 20px; }
+
+            @media (max-width: 768px) {
+                .penghuni-mobile-toggle { display: block; }
             }
         </style>
     </head>
@@ -107,6 +117,11 @@
             <aside class="penghuni-sidebar">
                 <div class="penghuni-sidebar-brand">
                     <span>Hanarez</span>
+                    <button type="button" class="penghuni-mobile-toggle" id="penghuniSidebarClose" aria-label="Tutup menu">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </div>
                 <nav class="penghuni-sidebar-nav">
                     <a href="{{ route('penghuni.dashboard') }}"
@@ -136,6 +151,13 @@
             {{-- MAIN --}}
             <div class="penghuni-main">
                 <header class="penghuni-topbar">
+                    <div class="penghuni-topbar-left">
+                        <button type="button" class="penghuni-mobile-toggle" id="penghuniSidebarToggle" aria-label="Buka menu">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                    </div>
                     <h2>{{ $header ?? 'Penghuni' }}</h2>
                     <div class="penghuni-topbar-right">
                         <a href="{{ route('profile.edit') }}">
@@ -163,5 +185,18 @@
             </div>
         </div>
         <x-logout-confirmation />
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var btn = document.getElementById('penghuniSidebarToggle');
+                var close = document.getElementById('penghuniSidebarClose');
+                var sidebar = document.querySelector('.penghuni-sidebar');
+                if (btn && sidebar) {
+                    btn.addEventListener('click', function() { sidebar.classList.toggle('show'); });
+                }
+                if (close && sidebar) {
+                    close.addEventListener('click', function() { sidebar.classList.remove('show'); });
+                }
+            });
+        </script>
     </body>
 </html>

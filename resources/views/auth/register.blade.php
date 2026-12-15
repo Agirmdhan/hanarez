@@ -3,7 +3,7 @@
         <!-- Logo & Title -->
         <div class="text-center mb-8">
             <div class="flex justify-center mb-3">
-                <img src="https://g.top4top.io/p_3832whs151.png" alt="Hanarez" class="w-16 h-16 object-contain">
+                <img src="{{ asset('images/kos.png') }}" alt="Hanarez" class="w-16 h-16 object-contain">
             </div>
             <h1 class="text-2xl font-bold text-gray-900">Hanarez</h1>
             <p class="text-sm text-gray-500 mt-1">Daftar akun penghuni baru</p>

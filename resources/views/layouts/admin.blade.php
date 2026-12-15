@@ -11,7 +11,7 @@
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body { font-family: 'Figtree', sans-serif; }
-            .admin-wrap { display: flex; min-height: 100vh; background: #f3f4f6; }
+            .admin-wrap { display: flex; min-height: 100vh; background: #e2e8f0; }
 
             /* Sidebar */
             .admin-sidebar {
@@ -73,6 +73,7 @@
                 min-height: 50px;
             }
             .admin-topbar h2 { font-size: 16px; font-weight: 700; color: #111827; }
+            .admin-topbar-left { display: flex; align-items: center; gap: 10px; }
             .admin-topbar-right {
                 display: flex;
                 align-items: center;
@@ -98,8 +99,18 @@
             .admin-content { flex: 1; padding: 22px; overflow-y: auto; }
 
             @media (max-width: 768px) {
-                .admin-sidebar { position: fixed; z-index: 50; height: 100vh; }
-                .admin-content { padding: 14px; }
+                .admin-sidebar { position: fixed; z-index: 50; height: 100vh; left: -220px; transition: left 0.3s ease; display: flex; flex-direction: column; }
+                .admin-sidebar.show { left: 0; }
+                .admin-content { padding: 14px; width: 100%; }
+                .admin-sidebar-brand { justify-content: space-between; }
+            }
+
+            /* Sidebar toggle button - mobile only */
+            .admin-mobile-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; color: #6b7280; }
+            .admin-mobile-toggle svg { width: 20px; height: 20px; }
+
+            @media (max-width: 768px) {
+                .admin-mobile-toggle { display: block; }
             }
         </style>
     </head>
@@ -109,6 +120,11 @@
             <aside class="admin-sidebar">
                 <div class="admin-sidebar-brand">
                     <span>Hanarez</span>
+                    <button type="button" class="admin-mobile-toggle" id="adminSidebarClose" aria-label="Tutup menu">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
                 </div>
                 <nav class="admin-sidebar-nav">
                     <a href="{{ route('admin.dashboard') }}"
@@ -145,6 +161,13 @@
             {{-- MAIN --}}
             <div class="admin-main">
                 <header class="admin-topbar">
+                    <div class="admin-topbar-left">
+                        <button type="button" class="admin-mobile-toggle" id="adminSidebarToggle" aria-label="Buka menu">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                    </div>
                     <h2>{{ $header ?? 'Admin' }}</h2>
                     <div class="admin-topbar-right">
                         <a href="{{ route('profile.edit') }}">
@@ -172,5 +195,18 @@
             </div>
         </div>
         <x-logout-confirmation />
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var btn = document.getElementById('adminSidebarToggle');
+                var close = document.getElementById('adminSidebarClose');
+                var sidebar = document.querySelector('.admin-sidebar');
+                if (btn && sidebar) {
+                    btn.addEventListener('click', function() { sidebar.classList.toggle('show'); });
+                }
+                if (close && sidebar) {
+                    close.addEventListener('click', function() { sidebar.classList.remove('show'); });
+                }
+            });
+        </script>
     </body>
 </html>
