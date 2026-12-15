@@ -26,12 +26,15 @@ class ExpirePendingPenghuni extends Command
 
         foreach ($expiredUsers as $user) {
             DB::transaction(function () use ($user) {
+                $kamarId = $user->id_kamar;
+
                 $user->update([
                     'status_pendaftaran' => 'expired',
+                    'id_kamar' => null,
                 ]);
 
-                if ($user->id_kamar) {
-                    Kamar::where('id_kamar', $user->id_kamar)->update([
+                if ($kamarId) {
+                    Kamar::where('id_kamar', $kamarId)->update([
                         'status' => 'Tersedia',
                     ]);
                 }
