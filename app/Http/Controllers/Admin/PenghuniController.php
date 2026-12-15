@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Kamar;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 
@@ -14,15 +15,21 @@ class PenghuniController extends Controller
             abort(404);
         }
 
-        $kamar = $penghuni->kamar;
-        $penghuni->delete();
+        $kamarId = $penghuni->id_kamar;
 
-        if ($kamar) {
-            $kamar->update(['status' => 'Tersedia']);
+        $penghuni->update([
+            'status' => 'nonaktif',
+            'id_kamar' => null,
+        ]);
+
+        if ($kamarId) {
+            Kamar::where('id_kamar', $kamarId)->update([
+                'status' => 'Tersedia',
+            ]);
         }
 
         return redirect()
             ->route('admin.dashboard')
-            ->with('success', 'Data penghuni berhasil dihapus dan kamar dikosongkan.');
+            ->with('success', 'Penghuni dinonaktifkan dan kamar dikembalikan ke Tersedia.');
     }
 }
