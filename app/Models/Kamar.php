@@ -36,7 +36,7 @@ class Kamar extends Model
                 ['nomor_kamar' => (string) $number],
                 [
                     'tipe' => 'Standar',
-                    'harga' => 0,
+                    'harga' => 1900000,
                     'status' => 'Tersedia',
                 ],
             );

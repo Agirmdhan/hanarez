@@ -35,6 +35,7 @@
                             <th class="px-6 py-3 text-left">Tipe</th>
                             <th class="px-6 py-3 text-left">Harga</th>
                             <th class="px-6 py-3 text-left">Status</th>
+                            <th class="px-6 py-3 text-left">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -47,6 +48,21 @@
                                 <span class="px-2 py-1 rounded {{ $k->status == 'Tersedia' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                     {{ $k->status }}
                                 </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <form action="{{ route('admin.kamar.update', $k->id_kamar) }}" method="POST" class="flex flex-wrap gap-2">
+                                    @csrf
+                                    @method('PUT')
+                                    <input type="text" name="nomor_kamar" value="{{ $k->nomor_kamar }}" class="w-16 border rounded px-1 py-1 text-sm">
+                                    <input type="text" name="tipe" value="{{ $k->tipe }}" class="w-20 border rounded px-1 py-1 text-sm">
+                                    <input type="number" name="harga" value="{{ $k->harga }}" class="w-24 border rounded px-1 py-1 text-sm">
+                                    <select name="status" class="border rounded px-1 py-1 text-sm">
+                                        <option value="Tersedia" {{ $k->status == 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
+                                        <option value="Dipesan" {{ $k->status == 'Dipesan' ? 'selected' : '' }}>Dipesan</option>
+                                        <option value="Terisi" {{ $k->status == 'Terisi' ? 'selected' : '' }}>Terisi</option>
+                                    </select>
+                                    <button type="submit" class="bg-indigo-600 text-white px-2 py-1 rounded text-sm">Simpan</button>
+                                </form>
                             </td>
                         </tr>
                         @endforeach
