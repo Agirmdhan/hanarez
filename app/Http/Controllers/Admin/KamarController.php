@@ -34,7 +34,16 @@ class KamarController extends Controller
 
     public function update(Request $request, Kamar $kamar)
     {
-        $kamar->update($request->all());
+        $validated = $request->validate([
+            'nomor_kamar' => ['required', 'string', 'unique:kamars,nomor_kamar,'.$kamar->id_kamar.',id_kamar'],
+            'tipe' => ['required', 'string', 'max:255'],
+            'harga' => ['required', 'numeric', 'min:0'],
+            'fasilitas' => ['nullable', 'string'],
+            'status' => ['required', 'in:Tersedia,Dipesan,Terisi'],
+        ]);
+
+        $kamar->update($validated);
+
         return redirect()->route('admin.kamar.index')->with('success', 'Status kamar diperbarui.');
     }
 }
