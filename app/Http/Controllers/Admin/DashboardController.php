@@ -92,7 +92,7 @@ class DashboardController extends Controller
             'pembayaranMenunggu' => Pembayaran::where('bulan', $currentMonth)
                 ->where('status', 'menunggu')
                 ->count(),
-            'keluhanAktif' => Laporan::where('status', 'aktif')->count(),
+            'keluhanAktif' => Laporan::whereIn('status', ['aktif', 'proses'])->count(),
         ]);
     }
 }

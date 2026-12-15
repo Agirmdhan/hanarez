@@ -78,6 +78,21 @@ class RegisteredUserController extends Controller
         }
 
         DB::transaction(function () use ($request, $kamar) {
+            $kamar = Kamar::where('id_kamar', $kamar->id_kamar)
+                ->where('status', 'Tersedia')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $kamar) {
+                throw ValidationException::withMessages([
+                    'email' => 'Kamar yang dipilih sudah tidak tersedia.',
+                ]);
+            }
+
+            $kamar->update([
+                'status' => 'Dipesan',
+            ]);
+
             $user = User::create([
                 'name' => $request->name,
                 'id_kamar' => $kamar->id_kamar,
