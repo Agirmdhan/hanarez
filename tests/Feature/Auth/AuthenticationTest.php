@@ -20,7 +20,7 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $user = User::factory()->create(['status_pendaftaran' => 'aktif']);
+        $user = User::factory()->create();
 
         $response = $this->post('/login', [
             'email' => $user->email,
@@ -29,19 +29,6 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('penghuni.dashboard', absolute: false));
-    }
-
-    public function test_pending_user_is_redirected_to_pembayaran_pending(): void
-    {
-        $user = User::factory()->create(['status_pendaftaran' => 'pending']);
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('penghuni.pembayaran.pending', absolute: false));
     }
 
     public function test_admin_users_are_redirected_to_admin_dashboard(): void

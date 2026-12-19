@@ -11,7 +11,7 @@
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body { font-family: 'Figtree', sans-serif; }
-            .admin-wrap { display: flex; min-height: 100vh; background: #e2e8f0; }
+            .admin-wrap { display: flex; min-height: 100vh; background: #f3f4f6; }
 
             /* Sidebar */
             .admin-sidebar {
@@ -73,7 +73,6 @@
                 min-height: 50px;
             }
             .admin-topbar h2 { font-size: 16px; font-weight: 700; color: #111827; }
-            .admin-topbar-left { display: flex; align-items: center; gap: 10px; }
             .admin-topbar-right {
                 display: flex;
                 align-items: center;
@@ -99,18 +98,8 @@
             .admin-content { flex: 1; padding: 22px; overflow-y: auto; }
 
             @media (max-width: 768px) {
-                .admin-sidebar { position: fixed; z-index: 50; height: 100vh; left: -220px; transition: left 0.3s ease; display: flex; flex-direction: column; }
-                .admin-sidebar.show { left: 0; }
-                .admin-content { padding: 14px; width: 100%; }
-                .admin-sidebar-brand { justify-content: space-between; }
-            }
-
-            /* Sidebar toggle button - mobile only */
-            .admin-mobile-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; color: #6b7280; }
-            .admin-mobile-toggle svg { width: 20px; height: 20px; }
-
-            @media (max-width: 768px) {
-                .admin-mobile-toggle { display: block; }
+                .admin-sidebar { position: fixed; z-index: 50; height: 100vh; }
+                .admin-content { padding: 14px; }
             }
         </style>
     </head>
@@ -120,11 +109,6 @@
             <aside class="admin-sidebar">
                 <div class="admin-sidebar-brand">
                     <span>Hanarez</span>
-                    <button type="button" class="admin-mobile-toggle" id="adminSidebarClose" aria-label="Tutup menu">
-                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
                 </div>
                 <nav class="admin-sidebar-nav">
                     <a href="{{ route('admin.dashboard') }}"
@@ -134,6 +118,13 @@
                         </svg>
                         <span>Dashboard</span>
                     </a>
+                    <a href="{{ route('admin.kamar.index') }}"
+                       class="admin-sidebar-link {{ request()->routeIs('admin.kamar.*') ? 'active' : '' }}">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/>
+                        </svg>
+                        <span>Kelola Kamar</span>
+                    </a>
                     <a href="{{ route('admin.pengumuman.index') }}"
                        class="admin-sidebar-link {{ request()->routeIs('admin.pengumuman.*') ? 'active' : '' }}">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -141,19 +132,17 @@
                         </svg>
                         <span>Pengumuman</span>
                     </a>
-                    <a href="{{ route('admin.kamar.index') }}"
-                       class="admin-sidebar-link {{ request()->routeIs('admin.kamar.*') ? 'active' : '' }}">
-                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                        </svg>
-                        <span>Manajemen Kamar</span>
-                    </a>
                     <a href="{{ route('admin.laporan-keuangan.index') }}"
                        class="admin-sidebar-link {{ request()->routeIs('admin.laporan-keuangan.*') ? 'active' : '' }}">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l2 2 4-4m5-5H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zm-3 0V5a2 2 0 00-2-2H9a2 2 0 00-2 2v2"/>
                         </svg>
-                        <span>Laporan Keuangan</span>
+                        <span>Riwayat Transaksi</span>
+                    </a>
+                    <a href="{{ route('admin.riwayat-keluhan.index') }}"
+                       class="admin-sidebar-link {{ request()->routeIs('admin.riwayat-keluhan.*') ? 'active' : '' }}">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Riwayat Keluhan</span>
                     </a>
                     <a href="{{ route('admin.galeri.index') }}"
                        class="admin-sidebar-link {{ request()->routeIs('admin.galeri.*') ? 'active' : '' }}">
@@ -168,13 +157,6 @@
             {{-- MAIN --}}
             <div class="admin-main">
                 <header class="admin-topbar">
-                    <div class="admin-topbar-left">
-                        <button type="button" class="admin-mobile-toggle" id="adminSidebarToggle" aria-label="Buka menu">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
-                            </svg>
-                        </button>
-                    </div>
                     <h2>{{ $header ?? 'Admin' }}</h2>
                     <div class="admin-topbar-right">
                         <a href="{{ route('profile.edit') }}">
@@ -202,18 +184,5 @@
             </div>
         </div>
         <x-logout-confirmation />
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                var btn = document.getElementById('adminSidebarToggle');
-                var close = document.getElementById('adminSidebarClose');
-                var sidebar = document.querySelector('.admin-sidebar');
-                if (btn && sidebar) {
-                    btn.addEventListener('click', function() { sidebar.classList.toggle('show'); });
-                }
-                if (close && sidebar) {
-                    close.addEventListener('click', function() { sidebar.classList.remove('show'); });
-                }
-            });
-        </script>
     </body>
 </html>

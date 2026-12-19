@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kamar;
+use App\Models\Pembayaran;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -24,10 +25,7 @@ class RegisteredUserController extends Controller
     public function create(Request $request): View
     {
         $selectedKamarId = $request->query('kamar');
-        $kamars = Kamar::query()
-            ->where('status', 'Tersedia')
-            ->orderByRaw("CAST(nomor_kamar AS UNSIGNED), nomor_kamar")
-            ->get();
+        $kamars = Kamar::urutkan(Kamar::query()->where('status', 'Tersedia')->get());
 
         return view('auth.register', compact('kamars', 'selectedKamarId'));
     }
@@ -43,55 +41,44 @@ class RegisteredUserController extends Controller
             Kamar::ensureDefaultRooms();
         }
 
-        if (Schema::hasTable('kamars') && User::where('role', 'penghuni')->where('status_pendaftaran', 'aktif')->count() >= 6) {
+        if (Schema::hasTable('kamars') && ! Kamar::where('status', 'Tersedia')->exists()) {
             return back()
                 ->withInput($request->except('password', 'password_confirmation'))
-                ->withErrors(['email' => 'Kamar aktif sudah penuh.']);
+                ->withErrors(['email' => 'Semua kamar sedang penuh.']);
         }
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'kamar_id' => ['nullable', 'exists:kamars,id_kamar'],
+            'kamar_id' => ['required', 'exists:kamars,id_kamar'],
         ]);
 
-        $kamar = null;
+        DB::transaction(function () use ($request) {
+            // Kamar yang dipilih dikunci supaya tidak dipesan dua orang sekaligus.
+            if ($request->filled('kamar_id')) {
+                $kamar = Kamar::where('id_kamar', $request->kamar_id)
+                    ->where('status', 'Tersedia')
+                    ->lockForUpdate()
+                    ->first();
+            } else {
+                $heldRoomIds = User::whereNotNull('id_kamar')
+                    ->whereIn('status_pendaftaran', ['aktif', 'pending'])
+                    ->pluck('id_kamar')
+                    ->all();
 
-        if ($request->filled('kamar_id')) {
-            $kamar = Kamar::where('id_kamar', $request->kamar_id)
-                ->where('status', 'Tersedia')
-                ->first();
-        } elseif (Schema::hasTable('kamars')) {
-            $occupiedRoomIds = User::whereNotNull('id_kamar')->pluck('id_kamar')->all();
-
-            $kamar = Kamar::where('status', 'Tersedia')
-                ->whereNotIn('id_kamar', $occupiedRoomIds)
-                ->orderByRaw("CAST(nomor_kamar AS UNSIGNED), nomor_kamar")
-                ->first();
-        }
-
-        if (! $kamar) {
-            return back()
-                ->withInput($request->except('password', 'password_confirmation'))
-                ->withErrors(['email' => 'Kamar yang dipilih sudah tidak tersedia.']);
-        }
-
-        DB::transaction(function () use ($request, $kamar) {
-            $kamar = Kamar::where('id_kamar', $kamar->id_kamar)
-                ->where('status', 'Tersedia')
-                ->lockForUpdate()
-                ->first();
+                $kamar = Kamar::where('status', 'Tersedia')
+                    ->whereNotIn('id_kamar', $heldRoomIds)
+                    ->orderBy('id_kamar')
+                    ->lockForUpdate()
+                    ->first();
+            }
 
             if (! $kamar) {
                 throw ValidationException::withMessages([
                     'email' => 'Kamar yang dipilih sudah tidak tersedia.',
                 ]);
             }
-
-            $kamar->update([
-                'status' => 'Dipesan',
-            ]);
 
             $user = User::create([
                 'name' => $request->name,
@@ -101,16 +88,28 @@ class RegisteredUserController extends Controller
                 'role' => 'penghuni',
                 'status' => 'aktif',
                 'status_pendaftaran' => 'pending',
+                'payment_deadline' => now()->addHours(User::PAYMENT_WINDOW_HOURS),
+            ]);
+
+            // Kamar ditahan selama masa pembayaran 1x24 jam.
+            $kamar->update(['status' => 'Dipesan']);
+
+            // Tagihan awal langsung dibuat agar tampil di dashboard penghuni.
+            Pembayaran::create([
+                'id_user' => $user->id_user,
+                'bulan' => now()->format('Y-m'),
+                'nominal' => $kamar->tagihan_bulanan,
+                'status' => 'menunggu',
             ]);
 
             event(new Registered($user));
 
-            // Auto login user after registration
+            // Langsung login, pembayaran dilakukan dari dashboard.
             Auth::login($user);
         });
 
         return redirect()
-            ->route('penghuni.pembayaran.pending')
-            ->with('status', 'Registrasi berhasil. Silakan lakukan pembayaran awal untuk mengkonfirmasi keikutsertaan Anda.');
+            ->route('penghuni.dashboard')
+            ->with('success', 'Registrasi berhasil. Selesaikan pembayaran di dashboard dalam 1x24 jam, jika tidak akun Anda akan otomatis keluar dan dinonaktifkan.');
     }
 }

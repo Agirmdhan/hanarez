@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>About Us - Hanarez</title>
+    <title>About Us - Kost-Faiz</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,8 +28,8 @@
     <!-- Navbar -->
     <nav class="bg-white border-b border-gray-100 py-4 px-8 md:px-16 flex items-center justify-between sticky top-0 z-50">
         <div class="flex items-center gap-2">
-            <img src="{{ asset('images/kos.png') }}" alt="Hanarez" class="w-7 h-7 object-contain">
-            <span class="text-xl font-bold text-gray-900 tracking-tight">Hanarez</span>
+            <img src="{{ asset('images/logo.png') }}" alt="Kost-Faiz" class="w-7 h-7 object-contain">
+            <span class="text-xl font-bold text-gray-900 tracking-tight">Kost-Faiz</span>
         </div>
 
         <div class="hidden md:flex items-center gap-10">
@@ -52,7 +52,7 @@
     <!-- Hero About -->
     <section class="bg-gradient-to-br from-gray-900 to-gray-800 text-white py-20 md:py-28">
         <div class="max-w-7xl mx-auto px-8 md:px-16 text-center">
-            <h1 class="text-3xl md:text-5xl font-bold mb-4">Tentang Hanarez Kost</h1>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">Tentang Kost-Faiz</h1>
             <p class="text-gray-300 max-w-2xl mx-auto text-lg">Hunian kos eksklusif dengan fasilitas lengkap dan lokasi strategis untuk kenyamanan Anda.</p>
         </div>
     </section>
@@ -61,9 +61,9 @@
     <section class="max-w-7xl mx-auto px-8 md:px-16 py-16 md:py-24">
         <div class="flex flex-col md:flex-row items-center gap-12 mb-20">
             <div class="w-full md:w-1/2">
-                <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Tentang Hanarez Kost</h2>
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Tentang Kost-Faiz</h2>
                 <p class="text-gray-600 leading-7 mb-4">
-                    Hanarez Kost adalah hunian kos eksklusif yang terletak di kawasan strategis, dekat dengan pusat kota, kampus, dan pusat perbelanjaan. 
+                    Kost-Faiz adalah hunian kos eksklusif yang terletak di kawasan strategis, dekat dengan pusat kota, kampus, dan pusat perbelanjaan. 
                     Kami menyediakan lingkungan yang nyaman, aman, dan kondusif untuk para mahasiswa, pekerja, atau siapa pun yang mencari tempat tinggal sementara di kota.
                 </p>
                 <p class="text-gray-600 leading-7 mb-6">
@@ -84,7 +84,7 @@
             <div class="w-full md:w-1/2">
                 <div class="relative">
                     <img src="https://h.top4top.io/p_38323ffb62.png" 
-                         alt="Interior Kamar Hanarez" 
+                         alt="Interior Kamar Kost-Faiz" 
                          class="w-full h-[300px] md:h-[400px] object-cover rounded-xl shadow-lg">
                     <div class="absolute -bottom-4 -right-4 bg-white rounded-xl shadow-lg p-4 hidden md:block">
                         <div class="flex items-center gap-3">

@@ -5,7 +5,7 @@
 
     @php
         $user = auth()->user();
-        $kamar = $user->kamar?->nomor_kamar ?? '-';
+        $kamar = $user->kamar?->nama_lengkap ?? '-';
         $tagihanAktif = $tagihanAktif ?? null;
         $tagihanLunas = $pembayaranBulanIni?->status === 'lunas';
         $tagihanTampil = $tagihanAktif ? $nominalTagihan : 0;
@@ -69,6 +69,11 @@
         .resident-alert.success {
             background: #e4f5e9;
             color: #176136;
+        }
+
+        .resident-alert.warning {
+            background: #fff4d6;
+            color: #7a4b00;
         }
 
         .resident-alert.error {
@@ -438,6 +443,29 @@
                 </div>
             @endif
 
+            @if ($user->status_pendaftaran === 'pending' && $user->payment_deadline)
+                <div class="resident-alert warning" id="payment-countdown-box">
+                    <strong>Selesaikan pembayaran sebelum {{ $user->payment_deadline->format('d M Y H:i') }}.</strong>
+                    Sisa waktu: <span id="payment-countdown" data-deadline="{{ $user->payment_deadline->toIso8601String() }}">--:--:--</span>.
+                    Jika tidak membayar dalam 1x24 jam, Anda akan otomatis keluar dan akun dinonaktifkan.
+                </div>
+                <script>
+                    (function () {
+                        const el = document.getElementById('payment-countdown');
+                        const end = new Date(el.dataset.deadline).getTime();
+                        const pad = n => String(n).padStart(2, '0');
+                        function tick() {
+                            const left = end - Date.now();
+                            if (left <= 0) { window.location.reload(); return; }
+                            const h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000), sec = Math.floor(left % 60000 / 1000);
+                            el.textContent = pad(h) + ':' + pad(m) + ':' + pad(sec);
+                        }
+                        tick();
+                        setInterval(tick, 1000);
+                    })();
+                </script>
+            @endif
+
             @if ($errors->any())
                 <div class="resident-alert error">
                     <ul>
@@ -454,9 +482,9 @@
                     <div>
                         <h3>Selamat datang, {{ $user->name }}</h3>
                         @if ($user->status_pendaftaran === 'pending')
-                            <p>Kamar {{ $kamar }}. Akun Anda masih dalam status pending. Silakan upload bukti pembayaran untuk mengaktivasi akun.</p>
+                            <p>{{ $kamar }}. Akun Anda belum aktif. Unggah bukti pembayaran di bawah untuk mengaktifkan akun, maksimal 1x24 jam sejak mendaftar.</p>
                         @else
-                            <p>Kamar {{ $kamar }}. Akun Anda sudah aktif sebagai penghuni.</p>
+                            <p>{{ $kamar }}. Akun Anda sudah aktif sebagai penghuni.</p>
                         @endif
                     </div>
                         <svg class="resident-person" viewBox="0 0 180 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -474,7 +502,7 @@
 
                 <section class="resident-card resident-stat">
                     <div>
-                        <p class="resident-stat-label">Tagihan<br>Bulan Ini</p>
+                        <p class="resident-stat-label">{!! $user->kamar?->isTahunan() ? 'Tagihan<br>Tahunan' : 'Tagihan<br>Bulan Ini' !!}</p>
                         @if ($tagihanAktif)
                             <p class="resident-stat-value">Rp {{ number_format($tagihanTampil, 0, ',', '.') }}</p>
                             <p class="mt-2 text-sm font-semibold text-amber-700">
@@ -577,9 +605,15 @@
                     </div>
 
                     <h4>Informasi Pembayaran</h4>
+                    @if ($user->kamar)
+                        <p><strong>Harga sewa:</strong> {{ $user->kamar->harga_label }}</p>
+                        @if ($user->kamar->catatan)
+                            <p style="font-weight: 600; color: #7a4b00;">{{ $user->kamar->catatan }}</p>
+                        @endif
+                    @endif
                     @if ($tagihanAktif)
                         @if ($tagihanAktif->bukti_pembayaran)
-                            <p>Bukti pembayaran sudah dikirim dan menunggu verifikasi admin.</p>
+                            <p>Bukti pembayaran sudah dikirim.</p>
                         @else
                             <p>Tagihan bulan aktif sudah dibuat dan belum dibayar.</p>
                         @endif
@@ -617,6 +651,13 @@
                             Unggah Bukti
                             <input type="file" name="bukti_pembayaran" accept="image/png" required onchange="document.getElementById('nama-file').textContent = this.files[0]?.name || 'Belum ada file dipilih';">
                         </label>
+                        @if ($user->status_pendaftaran === 'pending' && ! $user->syarat_ketentuan)
+                            <label class="resident-upload" style="grid-column: 1 / -1;">
+                                Unggah Syarat &amp; Ketentuan (PDF/DOC/DOCX)
+                                <input type="file" name="syarat_ketentuan" accept=".pdf,.doc,.docx" required>
+                            </label>
+                            <a href="{{ asset('dokumen/Syarat_dan_Ketentuan_Kos_Hanarez_Putri.docx') }}" style="grid-column: 1 / -1; font-size: 13px; text-align: center; color: #2563eb;">Unduh form Syarat &amp; Ketentuan</a>
+                        @endif
                         <button class="resident-button" type="submit">
                             Bayar Sekarang
                         </button>

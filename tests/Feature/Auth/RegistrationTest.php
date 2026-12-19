@@ -20,8 +20,6 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
-        Kamar::ensureDefaultRooms();
-
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
@@ -29,28 +27,25 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
         $this->assertDatabaseHas('users', [
             'nama' => 'Test User',
             'id_kamar' => 1,
             'email' => 'test@example.com',
             'role' => 'penghuni',
-            'status_pendaftaran' => 'pending',
+            'status' => 'aktif',
         ]);
-        $response->assertRedirect(route('penghuni.pembayaran.pending', absolute: false));
+        $response->assertRedirect(route('login', absolute: false));
     }
 
     public function test_registration_is_closed_when_all_six_rooms_are_filled(): void
     {
-        Kamar::ensureDefaultRooms();
-
         for ($i = 1; $i <= 6; $i++) {
-            User::factory()->create([
+            $this->post('/register', [
                 'name' => 'Penghuni '.$i,
                 'email' => 'penghuni'.$i.'@example.com',
-                'role' => 'penghuni',
-                'status_pendaftaran' => 'aktif',
-                'id_kamar' => $i,
+                'password' => 'password',
+                'password_confirmation' => 'password',
             ]);
         }
 

@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Penghuni;
 
 use App\Http\Controllers\Controller;
-use App\Models\Pembayaran;
 use App\Models\Kamar;
+use App\Models\Pembayaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\File;
 
@@ -21,7 +20,7 @@ class PembayaranController extends Controller
         $request->validate([
             'bukti_pembayaran' => ['required', 'image', 'mimes:png', 'max:2048'],
             'syarat_ketentuan' => [
-                $user->status_pendaftaran === 'pending' && ! $user->syarat_ketentuan ? 'required' : 'nullable',
+                $isInitialPayment && ! $user->syarat_ketentuan ? 'required' : 'nullable',
                 File::types(['pdf', 'doc', 'docx'])->max(5 * 1024),
             ],
         ], [
@@ -29,53 +28,92 @@ class PembayaranController extends Controller
             'syarat_ketentuan.max' => 'Ukuran dokumen syarat dan ketentuan maksimal 5 MB.',
         ]);
 
+        if ($isInitialPayment && $user->payment_deadline && now()->gt($user->payment_deadline)) {
+            return back()->withErrors([
+                'bukti_pembayaran' => 'Waktu pembayaran sudah habis.',
+            ]);
+        }
+
+        if (! $isInitialPayment) {
+            $adaTagihanMenunggu = Pembayaran::where('id_user', $user->id_user)
+                ->where('status', 'menunggu')
+                ->exists();
+
+            // Rumah Besar dibayar tahunan: pembayaran berlaku 12 bulan.
+            if (! $adaTagihanMenunggu && $user->kamar?->isTahunan()) {
+                $tahunanBerlaku = Pembayaran::where('id_user', $user->id_user)
+                    ->where('status', 'lunas')
+                    ->where('bulan', '>=', now()->subMonths(11)->format('Y-m'))
+                    ->exists();
+
+                if ($tahunanBerlaku) {
+                    return back()->withErrors([
+                        'bukti_pembayaran' => 'Pembayaran tahunan Rumah Besar masih berlaku (12 bulan sejak pembayaran terakhir).',
+                    ]);
+                }
+            }
+
+            $bulanIniLunas = Pembayaran::where('id_user', $user->id_user)
+                ->where('bulan', now()->format('Y-m'))
+                ->where('status', 'lunas')
+                ->exists();
+
+            if (! $adaTagihanMenunggu && $bulanIniLunas) {
+                return back()->withErrors([
+                    'bukti_pembayaran' => 'Pembayaran bulan ini sudah lunas.',
+                ]);
+            }
+        }
+
         $path = $request->file('bukti_pembayaran')->store('bukti-pembayaran', 'public');
         $syaratKetentuanPath = $request->file('syarat_ketentuan')
             ?->store('syarat-ketentuan', 'public');
 
-        DB::transaction(function () use ($user, $path, $syaratKetentuanPath) {
+        DB::transaction(function () use ($user, $path, $syaratKetentuanPath, $isInitialPayment) {
             if ($syaratKetentuanPath) {
                 $user->update(['syarat_ketentuan' => $syaratKetentuanPath]);
             }
 
-            // Cari tagihan yang masih menunggu (bisa dari remind bulan ini/bulan depan)
+            // Pembayaran otomatis lunas begitu bukti diunggah, tanpa persetujuan admin.
+            $dataBayar = [
+                'bukti_pembayaran' => $path,
+                'status' => 'lunas',
+                'verified_at' => now(),
+            ];
+
             $tagihanMenunggu = Pembayaran::where('id_user', $user->id_user)
                 ->where('status', 'menunggu')
                 ->latest('bulan')
                 ->first();
 
             if ($tagihanMenunggu) {
-                // Update tagihan yang sudah ada dengan bukti pembayaran
-                $tagihanMenunggu->update([
-                    'bukti_pembayaran' => $path,
-                ]);
+                $tagihanMenunggu->update($dataBayar);
             } else {
-                // Tidak ada tagihan menunggu, buat baru di bulan ini
-                Pembayaran::create([
+                Pembayaran::create($dataBayar + [
                     'id_user' => $user->id_user,
                     'bulan' => now()->format('Y-m'),
-                    'nominal' => $user->kamar?->harga ?? 1900000,
-                    'bukti_pembayaran' => $path,
-                    'status' => 'menunggu',
+                    'nominal' => $user->kamar?->tagihan_bulanan ?? Kamar::NOMINAL_DEFAULT,
                 ]);
             }
 
-            // User stays in pending status until admin verifies
-            // No automatic status change here
+            if ($isInitialPayment) {
+                $user->update([
+                    'status_pendaftaran' => 'aktif',
+                    'payment_completed_at' => now(),
+                ]);
+
+                Kamar::where('id_kamar', $user->id_kamar)->update(['status' => 'Terisi']);
+            }
         });
 
-        if (! $isInitialPayment) {
+        if ($isInitialPayment) {
             return redirect()
-                ->route('penghuni.riwayat-tagihan.index')
-                ->with('success', 'Bukti pembayaran berhasil dikirim dan sedang menunggu verifikasi admin.');
+                ->route('penghuni.dashboard')
+                ->with('success', 'Pembayaran berhasil. Akun Anda sudah aktif sebagai penghuni.');
         }
 
-        Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
         return redirect()
-            ->route('login')
-            ->with('status', 'Bukti pembayaran dan dokumen syarat & ketentuan berhasil dikirim. Silakan tunggu verifikasi admin sebelum masuk kembali.');
+            ->route('penghuni.riwayat-tagihan.index')
+            ->with('success', 'Pembayaran berhasil dicatat sebagai lunas.');
     }
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hanarez</title>
+    <title>Kost-Faiz</title>
 
     <!-- Google Fonts untuk tipografi yang modern sesuai desain -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,8 +29,8 @@
     <!-- Navbar -->
     <nav class="bg-white border-b border-gray-100 py-4 px-8 md:px-16 flex items-center justify-between sticky top-0 z-50">
         <div class="flex items-center gap-2">
-            <img src="{{ asset('images/kos.png') }}" alt="Hanarez" class="w-7 h-7 object-contain">
-            <span class="text-xl font-bold text-gray-900 tracking-tight">Hanarez</span>
+            <img src="{{ asset('images/logo.png') }}" alt="Kost-Faiz" class="w-7 h-7 object-contain">
+            <span class="text-xl font-bold text-gray-900 tracking-tight">Kost-Faiz</span>
         </div>
 
         <div class="hidden md:flex items-center gap-10">
@@ -80,8 +80,14 @@
             </div>
         </div>
 
+        @foreach ($kamars->groupBy('lokasi') as $lokasi => $items)
+        <div class="mb-10">
+            <div class="flex items-baseline justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-900">{{ \App\Models\Kamar::labelLokasi($lokasi) }}</h3>
+                <span class="text-sm text-gray-500">{{ $items->where('status', 'Tersedia')->count() }} dari {{ $items->count() }} tersedia</span>
+            </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse ($kamars as $kamar)
+            @foreach ($items as $kamar)
                 @php
                     $isAvailable = strtolower($kamar->status) === 'tersedia';
                     $cardContent = '
@@ -97,8 +103,12 @@
                     <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] h-full transition hover:shadow-lg hover:-translate-y-0.5 {{ $isAvailable ? 'cursor-pointer' : '' }}">
                         <div class="flex justify-between items-start mb-4">
                             <div>
-                                <h3 class="text-lg font-bold text-gray-900">{{ $kamar->nomor_kamar ?? 'Kamar ' . $loop->iteration }}</h3>
+                                <h3 class="text-lg font-bold text-gray-900">{{ $kamar->nama_lengkap }}</h3>
                                 <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mt-0.5">{{ $kamar->tipe ?? 'SINGLE ROOM' }}</p>
+                                <p class="text-sm font-semibold text-gray-800 mt-1">{{ $kamar->harga_label }}</p>
+                                @if ($kamar->catatan)
+                                    <p class="text-[11px] font-semibold text-amber-700 mt-1">{{ $kamar->catatan }}</p>
+                                @endif
                             </div>
                             <div class="text-[#344054]">
                                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -144,12 +154,16 @@
                 @else
                     </div>
                 @endif
-            @empty
-                <div class="col-span-1 md:col-span-3 py-10 text-center text-gray-500 bg-white border border-gray-200 rounded-lg">
-                    Data kamar belum tersedia di database.
-                </div>
-            @endforelse
+            @endforeach
         </div>
+        </div>
+        @endforeach
+
+        @if ($kamars->isEmpty())
+            <div class="py-10 text-center text-gray-500 bg-white border border-gray-200 rounded-lg">
+                Data kamar belum tersedia di database.
+            </div>
+        @endif
     </section>
 
 </body>

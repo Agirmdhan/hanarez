@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Kamar;
+use App\Models\Pembayaran;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -16,49 +16,21 @@ class PenghuniController extends Controller
             abort(404);
         }
 
-        $kamarId = $penghuni->id_kamar;
-
-        $penghuni->update([
-            'status' => 'nonaktif',
-            'id_kamar' => null,
-        ]);
-
-        if ($kamarId) {
-            Kamar::where('id_kamar', $kamarId)->update([
-                'status' => 'Tersedia',
-            ]);
-        }
-
-        return redirect()
-            ->route('admin.dashboard')
-            ->with('success', 'Penghuni dinonaktifkan dan kamar dikembalikan ke Tersedia.');
-    }
-
-    public function reject(User $penghuni): RedirectResponse
-    {
-        if ($penghuni->role !== 'penghuni' || $penghuni->status_pendaftaran !== 'pending') {
-            abort(404);
-        }
-
         DB::transaction(function () use ($penghuni) {
-            $kamarId = $penghuni->id_kamar;
+            $kamar = $penghuni->kamar;
 
-            // Hapus tagihan calon penghuni (belum pernah diverifikasi)
-            $penghuni->pembayarans()->delete();
+            // Tagihan yang belum dibayar ikut dibuang; pembayaran lunas tetap tersimpan di riwayat transaksi.
+            Pembayaran::where('id_user', $penghuni->id_user)->where('status', 'menunggu')->delete();
 
-            // Hapus akun calon penghuni
             $penghuni->delete();
 
-            // Kamar dikembalikan ke Tersedia
-            if ($kamarId) {
-                Kamar::where('id_kamar', $kamarId)->update([
-                    'status' => 'Tersedia',
-                ]);
+            if ($kamar && ! $kamar->users()->whereIn('status_pendaftaran', ['aktif', 'pending'])->exists()) {
+                $kamar->update(['status' => 'Tersedia']);
             }
         });
 
         return redirect()
             ->route('admin.dashboard')
-            ->with('success', 'Calon penghuni ditolak dan datanya dihapus. Kamar dikembalikan ke Tersedia.');
+            ->with('success', 'Akun penghuni berhasil dihapus dan kamar dikosongkan.');
     }
 }

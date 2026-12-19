@@ -3,9 +3,9 @@
         <!-- Logo & Title -->
         <div class="text-center mb-8">
             <div class="flex justify-center mb-3">
-                <img src="{{ asset('images/kos.png') }}" alt="Hanarez" class="w-16 h-16 object-contain">
+                <img src="{{ asset('images/logo.png') }}" alt="Kost-Faiz" class="w-16 h-16 object-contain">
             </div>
-            <h1 class="text-2xl font-bold text-gray-900">Hanarez</h1>
+            <h1 class="text-2xl font-bold text-gray-900">Kost-Faiz</h1>
             <p class="text-sm text-gray-500 mt-1">Daftar akun penghuni baru</p>
         </div>
 
@@ -44,27 +44,43 @@
                 <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
             </div>
 
-            <!-- Pilih Kamar -->
-            <div class="mb-5">
-                <label for="kamar_id" class="block text-sm font-medium text-gray-700 mb-1.5">Pilih Kamar</label>
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <svg class="w-4.5 h-4.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                    </div>
-                    <select id="kamar_id" name="kamar_id" required
-                        class="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition bg-white">
-                        <option value="">-- Pilih kamar kosong --</option>
-                        @isset($kamars)
-                            @foreach ($kamars as $kamar)
-                                <option value="{{ $kamar->id_kamar }}" @selected(old('kamar_id', request('kamar')) == $kamar->id_kamar)>
-                                    Kamar {{ $kamar->nomor_kamar }} - {{ $kamar->tipe }}
-                                </option>
-                            @endforeach
-                        @endisset
-                    </select>
-                </div>
+            <!-- Pilih Lokasi & Kamar -->
+            @php
+                $selectedId = old('kamar_id', $selectedKamarId ?? request('kamar'));
+                $selectedLokasi = $kamars->firstWhere('id_kamar', $selectedId)?->lokasi ?? '';
+                $roomsJson = $kamars->map(fn ($k) => [
+                    'id' => $k->id_kamar,
+                    'lokasi' => $k->lokasi,
+                    'nama' => $k->nama_lengkap,
+                    'tipe' => $k->tipe,
+                    'harga' => $k->harga_label,
+                    'catatan' => $k->catatan,
+                ])->values();
+                $tersediaPerLokasi = $kamars->groupBy('lokasi')->map->count();
+            @endphp
+            <div class="mb-5" x-data="{ lokasi: @js($selectedLokasi), kamar: @js((string) $selectedId), rooms: @js($roomsJson), get selected() { return this.rooms.find(r => String(r.id) === String(this.kamar)); } }">
+                <label for="lokasi" class="block text-sm font-medium text-gray-700 mb-1.5">Pilih Lokasi</label>
+                <select id="lokasi" x-model="lokasi" @change="kamar = ''"
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition bg-white">
+                    <option value="">-- Pilih lokasi --</option>
+                    @foreach (\App\Models\Kamar::LOKASI as $namaLokasi => $jumlah)
+                        @php $sisa = $tersediaPerLokasi[$namaLokasi] ?? 0; @endphp
+                        <option value="{{ $namaLokasi }}" @disabled($sisa === 0)>
+                            {{ \App\Models\Kamar::labelLokasi($namaLokasi) }} ({{ $sisa > 0 ? $sisa.' tersedia' : 'penuh' }})
+                        </option>
+                    @endforeach
+                </select>
+
+                <label for="kamar_id" class="block text-sm font-medium text-gray-700 mb-1.5 mt-4">Pilih Kamar</label>
+                <select id="kamar_id" name="kamar_id" required :disabled="!lokasi" @change="kamar = $event.target.value"
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition bg-white disabled:bg-gray-100">
+                    <option value="">-- Pilih kamar kosong --</option>
+                    <template x-for="r in rooms.filter(r => r.lokasi === lokasi)" :key="r.id">
+                        <option :value="r.id" :selected="String(r.id) === kamar"
+                            x-text="r.nama + (r.tipe && r.tipe !== r.nama ? ' - ' + r.tipe : '') + ' (' + r.harga + ')'"></option>
+                    </template>
+                </select>
+                <p x-show="selected && selected.catatan" x-text="selected && selected.catatan" class="mt-2 rounded-md bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800"></p>
                 <x-input-error :messages="$errors->get('kamar_id')" class="mt-1.5" />
             </div>
 

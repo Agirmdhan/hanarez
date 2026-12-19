@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
@@ -53,6 +54,52 @@ class User extends Authenticatable
     public function getIdAttribute(): ?int
     {
         return $this->attributes['id_user'] ?? null;
+    }
+
+    /**
+     * Batas waktu pembayaran awal (jam) sejak registrasi.
+     */
+    public const PAYMENT_WINDOW_HOURS = 24;
+
+    public function isPaymentExpired(): bool
+    {
+        if ($this->role !== 'penghuni') {
+            return false;
+        }
+
+        if ($this->status_pendaftaran === 'expired') {
+            return true;
+        }
+
+        return $this->status_pendaftaran === 'pending'
+            && $this->payment_deadline !== null
+            && now()->gt($this->payment_deadline);
+    }
+
+    /**
+     * Tandai akun sebagai expired (belum bayar dalam 1x24 jam) dan lepaskan kamar yang dipesan.
+     */
+    public function expireRegistration(): void
+    {
+        if ($this->status_pendaftaran !== 'pending') {
+            return;
+        }
+
+        DB::transaction(function () {
+            $kamarId = $this->id_kamar;
+
+            // id_kamar unik di tabel users, jadi harus dilepas agar kamar bisa dipesan orang lain.
+            $this->update([
+                'status_pendaftaran' => 'expired',
+                'id_kamar' => null,
+            ]);
+
+            if ($kamarId) {
+                Kamar::where('id_kamar', $kamarId)
+                    ->where('status', 'Dipesan')
+                    ->update(['status' => 'Tersedia']);
+            }
+        });
     }
 
     public function kamar(): BelongsTo

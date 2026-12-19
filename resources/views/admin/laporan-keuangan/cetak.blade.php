@@ -40,7 +40,7 @@
             <button class="button" onclick="window.print()">Cetak / Simpan PDF</button>
         </div>
 
-        <h1>Laporan Keuangan</h1>
+        <h1>Riwayat Transaksi</h1>
         <div class="meta">
             Periode: {{ $bulan ?: 'Keseluruhan' }}<br>
             Dicetak pada: {{ now()->format('d M Y H:i') }}
@@ -48,7 +48,7 @@
 
         <div class="summary">
             <div class="summary-item">
-                <div class="summary-label">Pemasukan Terverifikasi</div>
+                <div class="summary-label">Pemasukan (Lunas)</div>
                 <div class="summary-value">Rp {{ number_format($totalLunas, 0, ',', '.') }}</div>
             </div>
             <div class="summary-item">
@@ -56,7 +56,7 @@
                 <div class="summary-value">{{ $jumlahLunas }} transaksi</div>
             </div>
             <div class="summary-item">
-                <div class="summary-label">Menunggu Verifikasi</div>
+                <div class="summary-label">Belum Dibayar</div>
                 <div class="summary-value">Rp {{ number_format($totalMenunggu, 0, ',', '.') }}</div>
             </div>
         </div>
@@ -69,18 +69,18 @@
                     <th>Bulan</th>
                     <th>Nominal</th>
                     <th>Status</th>
-                    <th>Diverifikasi</th>
+                    <th>Tanggal Pembayaran</th>
                     <th>Bukti</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($records as $record)
                     <tr>
-                        <td>{{ $record->user?->name ?? 'Pengguna dihapus' }}</td>
-                        <td>{{ $record->user?->kamar?->nomor_kamar ?? '-' }}</td>
+                        <td>{{ $record->nama_tampil }}</td>
+                        <td>{{ $record->kamar_tampil }}</td>
                         <td>{{ $record->bulan }}</td>
                         <td>Rp {{ number_format($record->nominal, 0, ',', '.') }}</td>
-                        <td><span class="status {{ $record->status === 'lunas' ? 'lunas' : 'menunggu' }}">{{ $record->status === 'lunas' ? 'Lunas' : 'Menunggu' }}</span></td>
+                        <td><span class="status {{ $record->status === 'lunas' ? 'lunas' : 'menunggu' }}">{{ $record->status === 'lunas' ? 'Lunas' : 'Belum dibayar' }}</span></td>
                         <td>{{ $record->verified_at?->format('d M Y H:i') ?? '-' }}</td>
                         <td>{{ $record->bukti_pembayaran ? 'Ada' : '-' }}</td>
                     </tr>

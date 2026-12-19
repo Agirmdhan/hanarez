@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsurePaymentNotExpired;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,12 +31,23 @@ class AuthenticatedSessionController extends Controller
         // Menggunakan redirect()->route() lebih aman agar tidak terjadi loop
         // Pastikan nama rute ('admin.dashboard' dan 'penghuni.dashboard') 
         // sama dengan yang ada di web.php
-        if ($request->user()->role === 'admin') {
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        if ($request->user()->status_pendaftaran === 'pending') {
-            return redirect()->route('penghuni.pembayaran.pending');
+        // Akun yang tidak membayar dalam 1x24 jam tidak bisa masuk lagi.
+        if ($user->isPaymentExpired()) {
+            $user->expireRegistration();
+
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['email' => EnsurePaymentNotExpired::MESSAGE]);
         }
 
         return redirect()->route('penghuni.dashboard');

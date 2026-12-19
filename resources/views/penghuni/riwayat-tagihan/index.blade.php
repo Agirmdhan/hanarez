@@ -26,14 +26,14 @@
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-left text-gray-600">
-                        <tr><th class="px-5 py-3">Bulan</th><th class="px-5 py-3">Nominal</th><th class="px-5 py-3">Status</th><th class="px-5 py-3">Tanggal Verifikasi</th><th class="px-5 py-3">Bukti</th></tr>
+                        <tr><th class="px-5 py-3">Bulan</th><th class="px-5 py-3">Nominal</th><th class="px-5 py-3">Status</th><th class="px-5 py-3">Tanggal Pembayaran</th><th class="px-5 py-3">Bukti</th></tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($records as $record)
                             <tr>
                                 <td class="px-5 py-4 font-medium">{{ \Carbon\Carbon::createFromFormat('Y-m', $record->bulan)->translatedFormat('F Y') }}</td>
                                 <td class="px-5 py-4">Rp {{ number_format($record->nominal, 0, ',', '.') }}</td>
-                                <td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $record->status === 'lunas' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800' }}">{{ $record->status === 'lunas' ? 'Lunas' : 'Menunggu Verifikasi' }}</span></td>
+                                <td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $record->status === 'lunas' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800' }}">{{ $record->status === 'lunas' ? 'Lunas' : 'Belum Dibayar' }}</span></td>
                                 <td class="px-5 py-4">{{ $record->verified_at?->format('d M Y H:i') ?? '-' }}</td>
                                 <td class="px-5 py-4">@if ($record->bukti_pembayaran)<a class="font-medium text-indigo-600 hover:text-indigo-800" target="_blank" href="{{ asset('storage/'.$record->bukti_pembayaran) }}">Lihat bukti</a>@else - @endif</td>
                             </tr>
