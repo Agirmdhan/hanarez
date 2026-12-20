@@ -95,43 +95,83 @@
             /* Content */
             .penghuni-content { flex: 1; padding: 22px; overflow-y: auto; }
 
+            .penghuni-hamburger {
+                display: none;
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 8px;
+                color: #111827;
+            }
+            .penghuni-hamburger svg {
+                width: 24px;
+                height: 24px;
+            }
+
+            .penghuni-sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 40;
+            }
+
             @media (max-width: 768px) {
-                .penghuni-sidebar { position: fixed; z-index: 50; height: 100vh; }
+                .penghuni-hamburger { display: block; }
+                .penghuni-sidebar { 
+                    position: fixed;
+                    left: 0;
+                    top: 0;
+                    height: 100vh;
+                    z-index: 50;
+                    transform: translateX(-100%);
+                    transition: transform 0.3s ease;
+                }
+                .penghuni-sidebar.open { transform: translateX(0); }
+                .penghuni-sidebar-overlay.open { display: block; }
                 .penghuni-content { padding: 14px; }
+                .penghuni-wrap.sidebar-open .penghuni-main { pointer-events: none; }
             }
         </style>
     </head>
     <body>
-        <div class="penghuni-wrap">
+        <div class="penghuni-wrap" x-data="{ sidebarOpen: false }" :class="{ 'sidebar-open': sidebarOpen }">
+            {{-- SIDEBAR OVERLAY --}}
+            <div class="penghuni-sidebar-overlay" :class="{ 'open': sidebarOpen }" @click="sidebarOpen = false"></div>
+
             {{-- SIDEBAR --}}
-            <aside class="penghuni-sidebar">
+            <aside class="penghuni-sidebar" :class="{ 'open': sidebarOpen }">
                 <div class="penghuni-sidebar-brand">
                     <span>Hanarez</span>
                 </div>
                 <nav class="penghuni-sidebar-nav">
                     <a href="{{ route('penghuni.dashboard') }}"
-                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.dashboard') ? 'active' : '' }}">
+                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.dashboard') ? 'active' : '' }}"
+                       @click="sidebarOpen = false">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                         </svg>
                         <span>Dashboard</span>
                     </a>
                     <a href="{{ route('penghuni.pengumuman.index') }}"
-                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.pengumuman.*') ? 'active' : '' }}">
+                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.pengumuman.*') ? 'active' : '' }}"
+                       @click="sidebarOpen = false">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.5-1.8 9.44-3.51a.5.5 0 01.728.445V13.5a.5.5 0 01-.728.445C16.332 12.2 12.932 11 8.832 11H7a4.002 4.002 0 01-1.564-3.317z"/>
                         </svg>
                         <span>Pengumuman</span>
                     </a>
                     <a href="{{ route('penghuni.riwayat-tagihan.index') }}"
-                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.riwayat-tagihan.*') ? 'active' : '' }}">
+                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.riwayat-tagihan.*') ? 'active' : '' }}"
+                       @click="sidebarOpen = false">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l2 2 4-4M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z"/>
                         </svg>
                         <span>Riwayat Tagihan</span>
                     </a>
                     <a href="{{ route('penghuni.riwayat-keluhan.index') }}"
-                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.riwayat-keluhan.*') ? 'active' : '' }}">
+                       class="penghuni-sidebar-link {{ request()->routeIs('penghuni.riwayat-keluhan.*') ? 'active' : '' }}"
+                       @click="sidebarOpen = false">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>Riwayat Keluhan</span>
                     </a>
@@ -141,6 +181,11 @@
             {{-- MAIN --}}
             <div class="penghuni-main">
                 <header class="penghuni-topbar">
+                    <button class="penghuni-hamburger" @click="sidebarOpen = !sidebarOpen" type="button">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
                     <h2>{{ $header ?? 'Penghuni' }}</h2>
                     <div class="penghuni-topbar-right">
                         <a href="{{ route('profile.edit') }}">
