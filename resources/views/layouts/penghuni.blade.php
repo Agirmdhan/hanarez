@@ -142,7 +142,7 @@
             {{-- SIDEBAR --}}
             <aside class="penghuni-sidebar" :class="{ 'open': sidebarOpen }">
                 <div class="penghuni-sidebar-brand">
-                    <span>Hanarez</span>
+                    <span>Kost-Faiz</span>
                 </div>
                 <nav class="penghuni-sidebar-nav">
                     <a href="{{ route('penghuni.dashboard') }}"

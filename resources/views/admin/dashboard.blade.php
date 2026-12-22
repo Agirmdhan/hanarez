@@ -75,13 +75,7 @@
                 @foreach ($kamars as $kamar)
                     @php
                         $penghuni = $kamar->penghuni;
-                        // Prioritaskan tagihan aktif (status=menunggu, untuk verifikasi/tolak)
-                        // Fallback ke pembayaran bulan ini
-                        // Fallback ke pembayaran terakhir (agar status "sudah dibayar" tetap tampil setelah verifikasi)
-                        $pembayaranTerakhir = $penghuni ? $penghuni->pembayarans()->latest('bulan')->first() : null;
-                        $pembayaran = $penghuni?->pembayaranTagihanAktif
-                            ?? $penghuni?->pembayaranBulanIni
-                            ?? $pembayaranTerakhir;
+                        $pembayaran = $kamar->pembayaranAktif ?? null;
                         // Hanya tampilkan laporan yang masih aktif/diproses (riwayat selesai/dibatalkan tidak ditampilkan)
                         $laporans = $penghuni
                             ? $penghuni->laporans()->whereIn('status', ['aktif', 'proses'])->latest()->get()
@@ -106,12 +100,15 @@
                         <div class="space-y-5 p-5">
                             @if ($penghuni)
                                 <div>
-                                    <p class="mb-2 text-sm font-semibold text-gray-800">Status Pembayaran Bulan Ini</p>
+                                    <p class="mb-2 text-sm font-semibold text-gray-800">Status Tagihan Aktif</p>
                                     @if ($pembayaran)
                                         <div class="flex flex-wrap items-center gap-3">
                                             @if ($pembayaran->status === 'lunas')
                                                 <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
                                                     Sudah dibayar
+                                                </span>
+                                                <span class="text-xs text-gray-600">
+                                                    {{ \Carbon\Carbon::parse($pembayaran->bulan)->translatedFormat('F Y') }}
                                                 </span>
                                                 @if ($pembayaran->bukti_pembayaran)
                                                     <a href="{{ asset('storage/'.$pembayaran->bukti_pembayaran) }}" target="_blank" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
@@ -121,6 +118,9 @@
                                             @elseif ($pembayaran->status === 'menunggu')
                                                 <span class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
                                                     Belum bayar
+                                                </span>
+                                                <span class="text-xs font-semibold text-amber-700">
+                                                    {{ \Carbon\Carbon::parse($pembayaran->bulan)->translatedFormat('F Y') }}
                                                 </span>
                                                 @if ($pembayaran->bukti_pembayaran)
                                                     <a href="{{ asset('storage/'.$pembayaran->bukti_pembayaran) }}" target="_blank" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
@@ -171,12 +171,22 @@
                                     @endforelse
                                 </div>
 
-                                <div class="border-t border-gray-200 pt-4">
+                                <div class="border-t border-gray-200 pt-4 flex items-center justify-between">
                                     <form method="POST" action="{{ route('admin.penghuni.destroy', $penghuni) }}" onsubmit="return confirm('Hapus akun ini dan kosongkan kamar?')">
                                         @csrf
                                         @method('DELETE')
                                         <button class="rounded bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700" type="submit">
                                             Hapus akun
+                                        </button>
+                                    </form>
+
+                                    <form method="POST" action="{{ route('admin.penghuni.remind', $penghuni) }}">
+                                        @csrf
+                                        <button class="flex items-center gap-2 rounded bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700" type="submit">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                            </svg>
+                                            Kirim Pengingat Tagihan
                                         </button>
                                     </form>
                                 </div>

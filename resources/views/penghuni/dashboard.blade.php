@@ -502,16 +502,16 @@
 
                 <section class="resident-card resident-stat">
                     <div>
-                        <p class="resident-stat-label">{!! $user->kamar?->isTahunan() ? 'Tagihan<br>Tahunan' : 'Tagihan<br>Bulan Ini' !!}</p>
+                        <p class="resident-stat-label">{!! $user->kamar?->isTahunan() ? 'Tagihan<br>Tahunan' : 'Tagihan<br>Aktif' !!}</p>
                         @if ($tagihanAktif)
                             <p class="resident-stat-value">Rp {{ number_format($tagihanTampil, 0, ',', '.') }}</p>
                             <p class="mt-2 text-sm font-semibold text-amber-700">
-                                Tagihan aktif: {{ $tagihanAktif->bulan }}
+                                Tagihan: {{ \Carbon\Carbon::parse($tagihanAktif->bulan)->translatedFormat('F Y') }}
                             </p>
                         @elseif ($tagihanLunas)
                             <p class="resident-stat-value text-green-700">Lunas</p>
                             <p class="mt-2 text-sm font-semibold text-green-700">
-                                Tidak ada tagihan aktif bulan ini.
+                                Tidak ada tagihan aktif.
                             </p>
                         @else
                             <p class="resident-stat-value">Rp 0</p>
@@ -645,23 +645,14 @@
                         </a>
                     @endif
 
-                    <form method="POST" action="{{ route('penghuni.pembayaran.store') }}" enctype="multipart/form-data" class="resident-actions">
+                    <form method="POST" action="{{ route('penghuni.pembayaran.store') }}" class="resident-actions">
                         @csrf
-                        <label class="resident-upload">
-                            Unggah Bukti
-                            <input type="file" name="bukti_pembayaran" accept="image/png" required onchange="document.getElementById('nama-file').textContent = this.files[0]?.name || 'Belum ada file dipilih';">
-                        </label>
-                        @if ($user->status_pendaftaran === 'pending' && ! $user->syarat_ketentuan)
-                            <label class="resident-upload" style="grid-column: 1 / -1;">
-                                Unggah Syarat &amp; Ketentuan (PDF/DOC/DOCX)
-                                <input type="file" name="syarat_ketentuan" accept=".pdf,.doc,.docx" required>
-                            </label>
-                            <a href="{{ asset('dokumen/Syarat_dan_Ketentuan_Kos_Hanarez_Putri.docx') }}" style="grid-column: 1 / -1; font-size: 13px; text-align: center; color: #2563eb;">Unduh form Syarat &amp; Ketentuan</a>
-                        @endif
-                        <button class="resident-button" type="submit">
+                        <button class="resident-button" type="submit" style="grid-column: 1 / -1;">
                             Bayar Sekarang
                         </button>
-                        <div style="grid-column: 1 / -1; font-size: 13px; text-align: center; color: #6b7280; margin-top: -4px;" id="nama-file">Belum ada file dipilih</div>
+                        <div style="grid-column: 1 / -1; font-size: 13px; text-align: center; color: #6b7280; margin-top: -4px;">
+                            Pembayaran akan diproses secara otomatis dengan dokumen default.
+                        </div>
                     </form>
                 </section>
 

@@ -16,13 +16,23 @@ class DashboardController extends Controller
     {
         Kamar::ensureDefaultRooms();
 
-        $currentMonth = now()->format('Y-m');
         $kamars = Kamar::urutkan(Kamar::with([
-            'penghuni.pembayaranTagihanAktif',
-            'penghuni.pembayaranBulanIni',
-            'penghuni.pembayarans' => fn ($query) => $query->orderByDesc('bulan'),
             'penghuni.laporans' => fn ($query) => $query->latest(),
         ])->get());
+
+        // Tambah pembayaran aktif untuk setiap penghuni
+        $kamars = $kamars->map(function ($kamar) {
+            if ($kamar->penghuni) {
+                $kamar->pembayaranAktif = \App\Models\Pembayaran::where('id_user', $kamar->penghuni->id_user)
+                    ->where('status', 'menunggu')
+                    ->latest('bulan')
+                    ->first()
+                    ?? \App\Models\Pembayaran::where('id_user', $kamar->penghuni->id_user)
+                        ->latest('bulan')
+                        ->first();
+            }
+            return $kamar;
+        });
 
         // Akun yang belum membayar (pending) dan yang sudah lewat 1x24 jam (expired)
         $pendingUsers = User::with('kamar')
@@ -38,9 +48,7 @@ class DashboardController extends Controller
             'totalPenghuni' => Schema::hasColumn('users', 'status_pendaftaran')
                 ? User::where('role', 'penghuni')->where('status_pendaftaran', 'aktif')->count()
                 : User::where('role', 'penghuni')->count(),
-            'pembayaranMenunggu' => Pembayaran::where('bulan', $currentMonth)
-                ->where('status', 'menunggu')
-                ->count(),
+            'pembayaranMenunggu' => \App\Models\Pembayaran::where('status', 'menunggu')->count(),
             'keluhanAktif' => Laporan::where('status', 'aktif')->count(),
         ]);
     }

@@ -108,7 +108,7 @@
             {{-- SIDEBAR --}}
             <aside class="admin-sidebar">
                 <div class="admin-sidebar-brand">
-                    <span>Hanarez</span>
+                    <span>Kost-Faiz</span>
                 </div>
                 <nav class="admin-sidebar-nav">
                     <a href="{{ route('admin.dashboard') }}"

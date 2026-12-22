@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\PengumumanController as AdminPengumumanController
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\LaporanKeuanganController;
 use App\Http\Controllers\Admin\RiwayatKeluhanController as AdminRiwayatKeluhanController;
+use App\Http\Controllers\Admin\ReminderController;
+
 use App\Http\Controllers\Penghuni\LaporanController as PenghuniLaporanController;
 use App\Http\Controllers\Penghuni\PembayaranController as PenghuniPembayaranController;
 use App\Http\Controllers\Penghuni\PengumumanController as PenghuniPengumumanController;
@@ -54,6 +56,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::put('/kamar/{kamar}', [KamarController::class, 'update'])->name('admin.kamar.update');
     Route::patch('/laporan/{laporan}/proses', [AdminLaporanController::class, 'proses'])->name('admin.laporan.proses');
     Route::patch('/laporan/{laporan}/selesai', [AdminLaporanController::class, 'selesai'])->name('admin.laporan.selesai');
+    Route::post('/penghuni/{penghuni}/remind', [ReminderController::class, 'remind'])->name('admin.penghuni.remind');
+
     Route::patch('/laporan/{laporan}/batalkan', [AdminLaporanController::class, 'batalkan'])->name('admin.laporan.batalkan');
     Route::delete('/penghuni/{penghuni}', [AdminPenghuniController::class, 'destroy'])->name('admin.penghuni.destroy');
 

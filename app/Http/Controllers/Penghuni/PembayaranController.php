@@ -8,7 +8,7 @@ use App\Models\Pembayaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\File;
+use Illuminate\Support\Facades\Storage;
 
 class PembayaranController extends Controller
 {
@@ -17,21 +17,8 @@ class PembayaranController extends Controller
         $user = $request->user();
         $isInitialPayment = $user->status_pendaftaran === 'pending';
 
-        $request->validate([
-            'bukti_pembayaran' => ['required', 'image', 'mimes:png', 'max:2048'],
-            'syarat_ketentuan' => [
-                $isInitialPayment && ! $user->syarat_ketentuan ? 'required' : 'nullable',
-                File::types(['pdf', 'doc', 'docx'])->max(5 * 1024),
-            ],
-        ], [
-            'syarat_ketentuan.required' => 'Dokumen syarat dan ketentuan yang sudah diisi wajib diunggah.',
-            'syarat_ketentuan.max' => 'Ukuran dokumen syarat dan ketentuan maksimal 5 MB.',
-        ]);
-
         if ($isInitialPayment && $user->payment_deadline && now()->gt($user->payment_deadline)) {
-            return back()->withErrors([
-                'bukti_pembayaran' => 'Waktu pembayaran sudah habis.',
-            ]);
+            return back()->withErrors(['error' => 'Waktu pembayaran sudah habis.']);
         }
 
         if (! $isInitialPayment) {
@@ -39,7 +26,6 @@ class PembayaranController extends Controller
                 ->where('status', 'menunggu')
                 ->exists();
 
-            // Rumah Besar dibayar tahunan: pembayaran berlaku 12 bulan.
             if (! $adaTagihanMenunggu && $user->kamar?->isTahunan()) {
                 $tahunanBerlaku = Pembayaran::where('id_user', $user->id_user)
                     ->where('status', 'lunas')
@@ -47,9 +33,7 @@ class PembayaranController extends Controller
                     ->exists();
 
                 if ($tahunanBerlaku) {
-                    return back()->withErrors([
-                        'bukti_pembayaran' => 'Pembayaran tahunan Rumah Besar masih berlaku (12 bulan sejak pembayaran terakhir).',
-                    ]);
+                    return back()->withErrors(['error' => 'Pembayaran tahunan masih berlaku.']);
                 }
             }
 
@@ -59,22 +43,19 @@ class PembayaranController extends Controller
                 ->exists();
 
             if (! $adaTagihanMenunggu && $bulanIniLunas) {
-                return back()->withErrors([
-                    'bukti_pembayaran' => 'Pembayaran bulan ini sudah lunas.',
-                ]);
+                return back()->withErrors(['error' => 'Pembayaran bulan ini sudah lunas.']);
             }
         }
 
-        $path = $request->file('bukti_pembayaran')->store('bukti-pembayaran', 'public');
-        $syaratKetentuanPath = $request->file('syarat_ketentuan')
-            ?->store('syarat-ketentuan', 'public');
+        // Gunakan file default dari storage/app/public/dokumen/
+        $path = 'dokumen/default-bukti.png'; 
+        $syaratKetentuanPath = 'dokumen/default-syarat.pdf';
 
         DB::transaction(function () use ($user, $path, $syaratKetentuanPath, $isInitialPayment) {
-            if ($syaratKetentuanPath) {
+            if ($isInitialPayment && ! $user->syarat_ketentuan) {
                 $user->update(['syarat_ketentuan' => $syaratKetentuanPath]);
             }
 
-            // Pembayaran otomatis lunas begitu bukti diunggah, tanpa persetujuan admin.
             $dataBayar = [
                 'bukti_pembayaran' => $path,
                 'status' => 'lunas',
@@ -106,14 +87,8 @@ class PembayaranController extends Controller
             }
         });
 
-        if ($isInitialPayment) {
-            return redirect()
-                ->route('penghuni.dashboard')
-                ->with('success', 'Pembayaran berhasil. Akun Anda sudah aktif sebagai penghuni.');
-        }
-
         return redirect()
-            ->route('penghuni.riwayat-tagihan.index')
-            ->with('success', 'Pembayaran berhasil dicatat sebagai lunas.');
+            ->route($isInitialPayment ? 'penghuni.dashboard' : 'penghuni.riwayat-tagihan.index')
+            ->with('success', 'Pembayaran berhasil dikonfirmasi secara otomatis.');
     }
 }
