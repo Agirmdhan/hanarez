@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -54,6 +55,14 @@ class User extends Authenticatable
     public function getIdAttribute(): ?int
     {
         return $this->attributes['id_user'] ?? null;
+    }
+
+    /**
+     * Override method sendPasswordResetNotification untuk custom email.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     /**
