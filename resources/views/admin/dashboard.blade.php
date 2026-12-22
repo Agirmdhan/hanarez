@@ -139,6 +139,21 @@
                                                     </a>
                                                 @endif
                                             @endif
+                                            @if ($pembayaran->status === 'menunggu' && $pembayaran->bukti_pembayaran)
+                                                <div class="mt-3 flex gap-2">
+                                                    <form method="POST" action="{{ route('admin.pembayaran.verify', $pembayaran) }}">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button class="rounded bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700" type="submit">Terima</button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('admin.pembayaran.reject', $pembayaran) }}">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button class="rounded bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700" type="submit" onclick="return confirm('Tolak pembayaran ini?')">Tolak</button>
+                                                    </form>
+                                                </div>
+                                            @endif
+
                                         </div>
 
                                     @else
