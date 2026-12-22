@@ -59,6 +59,17 @@
                                     <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $expired ? 'bg-gray-200 text-gray-700' : 'bg-amber-100 text-amber-800' }}">
                                         {{ $expired ? 'Expired' : 'Belum bayar' }}
                                     </span>
+                                    
+                                    @php $pembayaran = $pendingUser->pembayaranTagihanAktif; @endphp
+                                    @if ($pembayaran && $pembayaran->bukti_pembayaran)
+                                        <a href="{{ asset('storage/'.$pembayaran->bukti_pembayaran) }}" target="_blank" class="rounded bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Lihat bukti</a>
+                                        <form method="POST" action="{{ route('admin.pembayaran.verify', $pembayaran) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="rounded bg-green-600 px-3 py-2 text-xs font-semibold text-white hover:bg-green-700" type="submit">Verifikasi</button>
+                                        </form>
+                                    @endif
+
                                     <form method="POST" action="{{ route('admin.penghuni.destroy', $pendingUser) }}" onsubmit="return confirm('Hapus akun ini?')">
                                         @csrf
                                         @method('DELETE')

@@ -33,6 +33,7 @@ class User extends Authenticatable
         'syarat_ketentuan',
         'payment_deadline',
         'payment_completed_at',
+        'bukti_transfer',
     ];
 
     // Menyembunyikan kolom sensitif

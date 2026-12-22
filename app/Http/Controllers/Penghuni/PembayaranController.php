@@ -21,7 +21,15 @@ class PembayaranController extends Controller
             return back()->withErrors(['error' => 'Waktu pembayaran sudah habis.']);
         }
 
+        // Validasi bukti transfer untuk pembayaran pertama
+        $validationRules = [];
+        if ($isInitialPayment) {
+            $validationRules['bukti_transfer'] = ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:5120'];
+        }
+
         if (! $isInitialPayment) {
+            $validationRules['bukti_pembayaran'] = ['required', 'image', 'mimes:jpeg,png,jpg,gif', 'max:5120'];
+            
             $adaTagihanMenunggu = Pembayaran::where('id_user', $user->id_user)
                 ->where('status', 'menunggu')
                 ->exists();
@@ -47,48 +55,71 @@ class PembayaranController extends Controller
             }
         }
 
-        // Gunakan file default dari storage/app/public/dokumen/
-        $path = 'dokumen/default-bukti.png'; 
-        $syaratKetentuanPath = 'dokumen/default-syarat.pdf';
+        $request->validate($validationRules);
 
-        DB::transaction(function () use ($user, $path, $syaratKetentuanPath, $isInitialPayment) {
-            if ($isInitialPayment && ! $user->syarat_ketentuan) {
-                $user->update(['syarat_ketentuan' => $syaratKetentuanPath]);
-            }
+        $buktiPath = null;
+        if ($isInitialPayment && $request->hasFile('bukti_transfer')) {
+            $buktiPath = $request->file('bukti_transfer')->store('bukti_transfer', 'public');
+        } elseif (! $isInitialPayment && $request->hasFile('bukti_pembayaran')) {
+            $buktiPath = $request->file('bukti_pembayaran')->store('bukti_pembayaran', 'public');
+        }
 
-            $dataBayar = [
-                'bukti_pembayaran' => $path,
-                'status' => 'lunas',
-                'verified_at' => now(),
-            ];
-
-            $tagihanMenunggu = Pembayaran::where('id_user', $user->id_user)
-                ->where('status', 'menunggu')
-                ->latest('bulan')
-                ->first();
-
-            if ($tagihanMenunggu) {
-                $tagihanMenunggu->update($dataBayar);
-            } else {
-                Pembayaran::create($dataBayar + [
-                    'id_user' => $user->id_user,
-                    'bulan' => now()->format('Y-m'),
-                    'nominal' => $user->kamar?->tagihan_bulanan ?? Kamar::NOMINAL_DEFAULT,
-                ]);
-            }
-
+        DB::transaction(function () use ($user, $buktiPath, $isInitialPayment) {
             if ($isInitialPayment) {
-                $user->update([
-                    'status_pendaftaran' => 'aktif',
-                    'payment_completed_at' => now(),
-                ]);
+                if ($buktiPath) {
+                    $user->update(['bukti_transfer' => $buktiPath]);
+                }
 
-                Kamar::where('id_kamar', $user->id_kamar)->update(['status' => 'Terisi']);
+                $dataBayar = [
+                    'bukti_pembayaran' => $buktiPath,
+                    'status' => 'menunggu',
+                ];
+
+                $tagihanMenunggu = Pembayaran::where('id_user', $user->id_user)
+                    ->where('status', 'menunggu')
+                    ->latest('bulan')
+                    ->first();
+
+                if ($tagihanMenunggu) {
+                    $tagihanMenunggu->update($dataBayar);
+                } else {
+                    Pembayaran::create($dataBayar + [
+                        'id_user' => $user->id_user,
+                        'bulan' => now()->format('Y-m'),
+                        'nominal' => $user->kamar?->tagihan_bulanan ?? Kamar::NOMINAL_DEFAULT,
+                    ]);
+                }
+
+                // Status tetap 'pending' sampai admin verify
+            } else {
+                $dataBayar = [
+                    'bukti_pembayaran' => $buktiPath,
+                    'status' => 'menunggu',
+                ];
+
+                $tagihanMenunggu = Pembayaran::where('id_user', $user->id_user)
+                    ->where('status', 'menunggu')
+                    ->latest('bulan')
+                    ->first();
+
+                if ($tagihanMenunggu) {
+                    $tagihanMenunggu->update($dataBayar);
+                } else {
+                    Pembayaran::create($dataBayar + [
+                        'id_user' => $user->id_user,
+                        'bulan' => now()->format('Y-m'),
+                        'nominal' => $user->kamar?->tagihan_bulanan ?? Kamar::NOMINAL_DEFAULT,
+                    ]);
+                }
             }
         });
 
+        $message = $isInitialPayment 
+            ? 'Bukti transfer diterima. Admin akan memverifikasi dalam 1x24 jam.' 
+            : 'Bukti transfer diterima. Admin akan memverifikasi dalam 1x24 jam.';
+
         return redirect()
             ->route($isInitialPayment ? 'penghuni.dashboard' : 'penghuni.riwayat-tagihan.index')
-            ->with('success', 'Pembayaran berhasil dikonfirmasi secara otomatis.');
+            ->with('success', $message);
     }
 }

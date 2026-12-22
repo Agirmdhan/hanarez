@@ -645,14 +645,53 @@
                         </a>
                     @endif
 
-                    <form method="POST" action="{{ route('penghuni.pembayaran.store') }}" class="resident-actions">
+                    <form method="POST" action="{{ route('penghuni.pembayaran.store') }}" class="resident-actions" enctype="multipart/form-data">
                         @csrf
+                        @if ($user->status_pendaftaran === 'pending')
+                            <div style="grid-column: 1 / -1; margin-bottom: 12px;">
+                                <label for="bukti_transfer" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #172335;">
+                                    Upload Bukti Transfer (Wajib)
+                                </label>
+                                <input 
+                                    id="bukti_transfer"
+                                    type="file" 
+                                    name="bukti_transfer" 
+                                    accept="image/jpeg,image/png,image/jpg,image/gif"
+                                    required
+                                    style="width: 100%; border: 1px solid #c8cfd8; border-radius: 8px; background: #f7f7f7; padding: 10px 12px; font-size: 14px; color: #172335; box-shadow: inset 0 1px 2px rgba(23, 35, 53, .06);"
+                                >
+                                <p style="margin: 6px 0 0; font-size: 12px; color: #6b7280;">Format JPG, PNG, atau GIF. Maksimal 5 MB.</p>
+                                @error('bukti_transfer')
+                                    <p style="margin: 6px 0 0; font-size: 12px; color: #dc2626;">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @elseif ($tagihanAktif && !$tagihanAktif->bukti_pembayaran)
+                            <div style="grid-column: 1 / -1; margin-bottom: 12px;">
+                                <label for="bukti_pembayaran" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #172335;">
+                                    Upload Bukti Transfer (Wajib)
+                                </label>
+                                <input 
+                                    id="bukti_pembayaran"
+                                    type="file" 
+                                    name="bukti_pembayaran" 
+                                    accept="image/jpeg,image/png,image/jpg,image/gif"
+                                    required
+                                    style="width: 100%; border: 1px solid #c8cfd8; border-radius: 8px; background: #f7f7f7; padding: 10px 12px; font-size: 14px; color: #172335; box-shadow: inset 0 1px 2px rgba(23, 35, 53, .06);"
+                                >
+                                <p style="margin: 6px 0 0; font-size: 12px; color: #6b7280;">Format JPG, PNG, atau GIF. Maksimal 5 MB.</p>
+                                @error('bukti_pembayaran')
+                                    <p style="margin: 6px 0 0; font-size: 12px; color: #dc2626;">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endif
                         <button class="resident-button" type="submit" style="grid-column: 1 / -1;">
                             Bayar Sekarang
                         </button>
-                        <div style="grid-column: 1 / -1; font-size: 13px; text-align: center; color: #6b7280; margin-top: -4px;">
-                            Pembayaran akan diproses secara otomatis dengan dokumen default.
-                        </div>
+                        @if ($user->status_pendaftaran !== 'pending' && (!$tagihanAktif || $tagihanAktif->bukti_pembayaran))
+                            <div style="grid-column: 1 / -1; font-size: 13px; text-align: center; color: #6b7280; margin-top: -4px;">
+                                Tidak ada tagihan yang perlu dibayar.
+                            </div>
+                        @endif
                     </form>
                 </section>
 

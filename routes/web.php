@@ -73,6 +73,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/galeri', [AdminGaleriController::class, 'index'])->name('admin.galeri.index');
     Route::post('/galeri', [AdminGaleriController::class, 'store'])->name('admin.galeri.store');
     Route::delete('/galeri/{galeri}', [AdminGaleriController::class, 'destroy'])->name('admin.galeri.destroy');
+    Route::patch('/pembayaran/{pembayaran}/verify', [App\Http\Controllers\Admin\PembayaranController::class, 'verify'])->name('admin.pembayaran.verify');
+    Route::patch('/pembayaran/{pembayaran}/reject', [App\Http\Controllers\Admin\PembayaranController::class, 'reject'])->name('admin.pembayaran.reject');
+
 });
 
 // 4. Rute Penghuni

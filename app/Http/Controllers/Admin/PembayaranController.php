@@ -14,12 +14,6 @@ class PembayaranController extends Controller
     {
         $user = $pembayaran->user;
 
-        if ($user?->status_pendaftaran === 'pending' && ! $user->syarat_ketentuan) {
-            return redirect()
-                ->route('admin.dashboard')
-                ->with('error', 'Dokumen syarat dan ketentuan belum diunggah.');
-        }
-
         DB::transaction(function () use ($pembayaran) {
             $pembayaran->update([
                 'status' => 'lunas',

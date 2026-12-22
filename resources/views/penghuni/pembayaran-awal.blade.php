@@ -2,7 +2,7 @@
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-900">Pembayaran Awal Calon Penghuni</h1>
         <p class="mt-2 text-sm text-gray-600">
-            Silakan upload bukti pembayaran awal untuk mengaktifkan kamar Anda.
+            Silakan upload bukti transfer pembayaran awal untuk mengaktifkan kamar Anda.
         </p>
     </div>
 
@@ -29,35 +29,22 @@
         @csrf
 
         <div>
-            <x-input-label for="bukti_pembayaran" value="Upload Bukti Pembayaran PNG" />
+            <x-input-label for="bukti_transfer" value="Upload Bukti Transfer (Foto/Screenshot)" />
             <input
-                id="bukti_pembayaran"
+                id="bukti_transfer"
                 type="file"
-                name="bukti_pembayaran"
-                accept="image/png"
+                name="bukti_transfer"
+                accept="image/jpeg,image/png,image/jpg,image/gif"
                 required
                 class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
             >
-            <x-input-error :messages="$errors->get('bukti_pembayaran')" class="mt-2" />
-        </div>
-
-        <div class="mt-4">
-            <x-input-label for="syarat_ketentuan" value="Upload Syarat & Ketentuan yang Sudah Diisi" />
-            <input
-                id="syarat_ketentuan"
-                type="file"
-                name="syarat_ketentuan"
-                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                required
-                class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-            >
-            <p class="mt-1 text-xs text-gray-500">Format PDF, DOC, atau DOCX. Maksimal 5 MB.</p>
-            <x-input-error :messages="$errors->get('syarat_ketentuan')" class="mt-2" />
+            <p class="mt-1 text-xs text-gray-500">Format JPG, PNG, atau GIF. Maksimal 5 MB.</p>
+            <x-input-error :messages="$errors->get('bukti_transfer')" class="mt-2" />
         </div>
 
         <div class="mt-6 flex items-center justify-end">
             <x-primary-button>
-                Upload Dokumen
+                Upload Bukti Transfer
             </x-primary-button>
         </div>
     </form>
